@@ -4,7 +4,7 @@ IMAGE_NAME := "prefect_ext"
 FULL_IMAGE := REGISTRY + "/" + IMAGE_NAME
 
 # Docker base image
-BASE_IMAGE := "prefecthq/prefect:3.6.10-python3.11"
+BASE_IMAGE := "prefecthq/prefect:3.6.10-python3.11-kubernetes"
 
 # Extract base tag from BASE_IMAGE (e.g., "3.6.10-python3.11" from "prefecthq/prefect:3.6.10-python3.11")
 BASE_TAG := replace(BASE_IMAGE, "prefecthq/prefect:", "")
