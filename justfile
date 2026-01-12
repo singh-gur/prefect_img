@@ -57,7 +57,7 @@ build:
     for tag in "${TAGS[@]}"; do
         if [ -n "$tag" ] && [ "$tag" != "unknown" ]; then
             echo "Building {{FULL_IMAGE}}:$tag"
-            docker build --build-arg PREFECT_BASE_IMAGE="{{BASE_IMAGE}}" -t {{FULL_IMAGE}}:$tag .
+            docker build --load --build-arg PREFECT_BASE_IMAGE="{{BASE_IMAGE}}" -t {{FULL_IMAGE}}:$tag .
         fi
     done
 
@@ -87,7 +87,7 @@ push-tag tag:
     IMAGE_TAG="{{tag}}"
 
     echo "Building and pushing {{FULL_IMAGE}}:$IMAGE_TAG"
-    docker build --build-arg PREFECT_BASE_IMAGE="{{BASE_IMAGE}}" -t {{FULL_IMAGE}}:$IMAGE_TAG .
+    docker build --load --build-arg PREFECT_BASE_IMAGE="{{BASE_IMAGE}}" -t {{FULL_IMAGE}}:$IMAGE_TAG .
     docker push {{FULL_IMAGE}}:$IMAGE_TAG
 
 # Clean up local images for this repository
