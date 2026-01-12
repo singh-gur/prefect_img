@@ -6,24 +6,20 @@ FULL_IMAGE := REGISTRY + "/" + IMAGE_NAME
 # Docker base image
 BASE_IMAGE := "prefecthq/prefect:3.6.10-python3.11"
 
-# Extract base image tag (e.g., "3.6.10-python3.11" from "prefecthq/prefect:3.6.10-python3.11")
-BASE_TAG := $(echo "{{BASE_IMAGE}}" | cut -d':' -f2)
+# Extract base tag from BASE_IMAGE (e.g., "3.6.10-python3.11" from "prefecthq/prefect:3.6.10-python3.11")
+BASE_TAG := replace(BASE_IMAGE, "prefecthq/prefect:", "")
 
-# Get version tag: use git tag if exists, otherwise short commit hash
-VERSION_TAG := if $(git describe --tags 2>/dev/null) != "" {
-    $(git describe --tags --abbrev=0 2>/dev/null)
-} else {
-    $(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
-}
-
-# Combined tag: base_image_tag + "_" + version_tag
-COMBINED_VERSION_TAG := BASE_TAG + "_" + VERSION_TAG
+# Get version tag from git
+get_version_tag := `if tag=$(git describe --tags 2>/dev/null) && [ -n "$tag" ]; then echo "$tag"; else git rev-parse --short HEAD 2>/dev/null || echo "unknown"; fi`
 
 # Get current git branch
-GIT_BRANCH := $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
+get_git_branch := `git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown"`
 
-# All tags to apply (version tag uses combined format)
-TAGS := [COMBINED_VERSION_TAG, GIT_BRANCH, "latest"]
+# Combined tag: base_image_tag + "_" + version_tag
+COMBINED_VERSION_TAG := BASE_TAG + "_" + get_version_tag
+
+# All tags to apply
+TAGS := COMBINED_VERSION_TAG + " " + get_git_branch + " latest"
 
 # Default recipe - show help
 default:
@@ -39,10 +35,10 @@ info:
     @echo "Image: {{IMAGE_NAME}}"
     @echo "Base Image: {{BASE_IMAGE}}"
     @echo "Base Tag: {{BASE_TAG}}"
-    @echo "Version Tag: {{VERSION_TAG}}"
+    @echo "Version Tag: {{get_version_tag}}"
     @echo "Combined Version Tag: {{COMBINED_VERSION_TAG}}"
-    @echo "Git Branch: {{GIT_BRANCH}}"
-    @echo "Tags to apply: {{TAGS[@]}}"
+    @echo "Git Branch: {{get_git_branch}}"
+    @echo "Tags to apply: {{TAGS}}"
     @echo "Full image: {{FULL_IMAGE}}"
 
 # Show version only
@@ -54,7 +50,7 @@ build:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    TAGS=("{{COMBINED_VERSION_TAG}}" "{{GIT_BRANCH}}" "latest")
+    read -r -a TAGS <<< "{{TAGS}}"
 
     echo "Building image with tags: ${TAGS[*]}"
 
@@ -70,7 +66,7 @@ push: build
     #!/usr/bin/env bash
     set -euo pipefail
 
-    TAGS=("{{COMBINED_VERSION_TAG}}" "{{GIT_BRANCH}}" "latest")
+    read -r -a TAGS <<< "{{TAGS}}"
 
     echo "Pushing image with tags: ${TAGS[*]}"
 
@@ -99,7 +95,7 @@ clean:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    TAGS=("{{COMBINED_VERSION_TAG}}" "{{GIT_BRANCH}}" "latest")
+    read -r -a TAGS <<< "{{TAGS}}"
 
     for tag in "${TAGS[@]}"; do
         if [ -n "$tag" ] && [ "$tag" != "unknown" ]; then
