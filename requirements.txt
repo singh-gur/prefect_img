@@ -1,0 +1,6 @@
+# Prefect integrations and dependencies
+prefect-kubernetes>=0.7.2
+prefect-github>=0.3.2
+prefect-shell>=0.3.1
+prefect-aws>=0.7.3
+boto3>=1.42.26
